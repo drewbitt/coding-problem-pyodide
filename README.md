@@ -10,7 +10,7 @@ Output shows printed text, the value of a final expression, and Python errors.
 
 ## Project setup
 
-Use Node.js 22.12+ and Yarn Classic.
+Use Node.js 24 or later and Yarn Classic.
 
 ```
 yarn install --frozen-lockfile
