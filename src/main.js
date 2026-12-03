@@ -27,13 +27,7 @@ Vue.config.productionTip = false;
 
 const routes = [
   { path: "/", component: Main },
-  // don't need to pass props in current implementation
-  {
-    path: "/item/:id",
-    name: "item",
-    props: true,
-    component: New
-  },
+  { path: "/item/:id", name: "item", component: New },
   { path: "/new", name: "new", component: New },
   { path: "*", component: PageNotFound }
 ];

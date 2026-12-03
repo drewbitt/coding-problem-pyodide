@@ -16,6 +16,7 @@
     "@fortawesome/vue-fontawesome": "^0.1.7",
     "buefy": "^0.8.6",
     "bulmaswatch": "^0.7.2",
+    "codemirror": "^5.65.21",
     "vue": "^2.7.16",
     "vue-codemirror": "^4.0.6",
     "vue-router": "^3.1.3"

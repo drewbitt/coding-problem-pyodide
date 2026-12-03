@@ -9,20 +9,9 @@
         style="margin: 10px;"
       >
         <b-button expanded type="is-dark is-medium">
-          <router-link
-            :to="{
-              name: 'item',
-              params: {
-                name: item.name,
-                input: item.input,
-                code: item.code,
-                output: item.output,
-                id: item.id,
-                isNew: false
-              }
-            }"
-            >{{ item.name }}</router-link
-          >
+          <router-link :to="{ name: 'item', params: { id: item.id } }">{{
+            item.name
+          }}</router-link>
         </b-button>
       </li>
     </ul>

@@ -81,20 +81,12 @@ function loadPython() {
 }
 
 export default {
-  props: {
-    name: String,
-    input: String,
-    code: String,
-    output: String,
-    isNew: { type: Boolean, default: true },
-    id: String
-  },
-  data: function() {
+  data() {
     return {
-      inputL: this.input,
-      nameL: this.name,
-      codeL: this.code,
-      outputL: this.output,
+      inputL: "",
+      nameL: "",
+      codeL: "",
+      outputL: "",
       running: false,
       cmOption: {
         styleActiveLine: true,
@@ -153,44 +145,30 @@ export default {
   },
   methods: {
     updateList() {
-      // just terrible - refactor later away from global state / needing ids
-      if (!this.isNew) {
-        var itemCopy = this.$root.$data.items;
-        itemCopy.forEach(
-          function(element, index) {
-            if (element.id == this.id) {
-              this.$root.$data.items[index] = {
-                id: this.id,
-                name: this.name,
-                input: this.input,
-                code: this.code,
-                output: this.output
-              };
-              this.$buefy.toast.open({
-                message: "Updated!",
-                position: "is-bottom"
-              });
-            }
-          }.bind(this)
-        );
+      const { items } = this.$root.$data;
+      const { id } = this.$route.params;
+      const snippet = {
+        name: this.nameL,
+        input: this.inputL,
+        code: this.codeL,
+        output: this.outputL
+      };
+
+      let message;
+      if (id) {
+        const index = items.findIndex(item => item.id === id);
+        if (index === -1) {
+          return;
+        }
+        items.splice(index, 1, { id, ...snippet });
+        message = "Updated!";
       } else {
-        var newId =
-          parseInt(
-            this.$root.$data.items[this.$root.$data.items.length - 1].id
-          ) + 1;
-        newId = newId + "";
-        this.$root.$data.items.push({
-          id: newId,
-          name: this.nameL,
-          input: this.inputL,
-          code: this.codeL,
-          output: this.outputL
-        });
-        this.$buefy.toast.open({
-          message: `Added! New id ${newId}`,
-          position: "is-bottom"
-        });
+        const newId = String(Number(items[items.length - 1].id) + 1);
+        items.push({ id: newId, ...snippet });
+        message = `Added! New id ${newId}`;
       }
+
+      this.$buefy.toast.open({ message, position: "is-bottom" });
     },
     async runCode() {
       if (!this.codeL || this.running) {
@@ -264,26 +242,21 @@ export default {
     }
   },
   beforeMount() {
-    // if path matches /item/:id, get data from json loaded in root
-    if (this.$route.params.id) {
-      var itemCopy = this.$root.$data.items;
-      itemCopy.some(
-        function(element) {
-          if (element.id == this.$route.params.id) {
-            this.inputL = element.input;
-            this.outputL = element.output;
-            this.codeL = element.code;
-            this.nameL = element.name;
-            return true;
-          }
-        }.bind(this)
-      );
-
-      if (!this.nameL) {
-        // did not find ID - redirect
-        this.$router.push("/");
-      }
+    const { id } = this.$route.params;
+    if (!id) {
+      return;
     }
+
+    const item = this.$root.$data.items.find(item => item.id === id);
+    if (!item) {
+      this.$router.push("/");
+      return;
+    }
+
+    this.nameL = item.name;
+    this.inputL = item.input;
+    this.codeL = item.code;
+    this.outputL = item.output;
   },
   mounted() {
     // Override default to 100% of container
