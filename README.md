@@ -1,6 +1,6 @@
 # coding-problem-pyodide
 
-Run Python snippets or problems entirely in the browser with [Pyodide](https://pyodide.org/). The app keeps saved snippets for the current page session.
+Run Python snippets or problems entirely in the browser with [Pyodide](https://pyodide.org/). The app starts with the bundled examples in `examples.json`. Saved snippets survive refreshes in the same browser through local storage.
 
 The first run downloads the Python runtime and NumPy from jsDelivr. To include other [Pyodide packages](https://pyodide.org/en/stable/usage/packages-in-pyodide.html), add them to `loadPackage()` in `src/pages/New.vue`.
 

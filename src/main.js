@@ -13,7 +13,7 @@ import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 
 import "buefy/dist/buefy.css";
 import "bulmaswatch/pulse/bulmaswatch.min.css";
-import itemsjson from "../items.json";
+import { loadSnippets } from "./snippets";
 
 Vue.use(VueRouter);
 Vue.use(Buefy, {
@@ -40,7 +40,7 @@ const router = new VueRouter({
 new Vue({
   router: router,
   data: {
-    items: itemsjson
+    items: loadSnippets()
   },
   render: h => h(App)
 }).$mount("#app");

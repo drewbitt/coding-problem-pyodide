@@ -57,6 +57,7 @@
 
 <script>
 import { codemirror } from "vue-codemirror";
+import { saveSnippet } from "../snippets";
 // codemirror theme
 import "codemirror/theme/lesser-dark.css";
 import "codemirror/lib/codemirror.css";
@@ -144,8 +145,7 @@ export default {
     codemirror
   },
   methods: {
-    updateList() {
-      const { items } = this.$root.$data;
+    async updateList() {
       const { id } = this.$route.params;
       const snippet = {
         name: this.nameL,
@@ -154,21 +154,18 @@ export default {
         output: this.outputL
       };
 
-      let message;
-      if (id) {
-        const index = items.findIndex(item => item.id === id);
-        if (index === -1) {
-          return;
-        }
-        items.splice(index, 1, { id, ...snippet });
-        message = "Updated!";
-      } else {
-        const newId = String(Number(items[items.length - 1].id) + 1);
-        items.push({ id: newId, ...snippet });
-        message = `Added! New id ${newId}`;
+      try {
+        const saved = await saveSnippet(id, snippet);
+        this.$root.$data.items = saved.items;
+        const message = id ? "Updated!" : `Added! New id ${saved.id}`;
+        this.$buefy.toast.open({ message, position: "is-bottom" });
+      } catch (error) {
+        this.$buefy.toast.open({
+          message: "Could not save to browser storage.",
+          type: "is-danger",
+          position: "is-bottom"
+        });
       }
-
-      this.$buefy.toast.open({ message, position: "is-bottom" });
     },
     async runCode() {
       if (!this.codeL || this.running) {
