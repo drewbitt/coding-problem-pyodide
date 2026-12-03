@@ -4,7 +4,6 @@ import Buefy from "buefy";
 import App from "./App.vue";
 import Main from "./pages/Main.vue";
 import New from "./pages/New.vue";
-import Existing from "./pages/New.vue";
 import PageNotFound from "./pages/PageNotFound.vue";
 import VueCodemirror from "vue-codemirror";
 
@@ -13,6 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 
 import "buefy/dist/buefy.css";
+import "bulmaswatch/pulse/bulmaswatch.min.css";
 import itemsjson from "../items.json";
 
 Vue.use(VueRouter);
@@ -32,7 +32,7 @@ const routes = [
     path: "/item/:id",
     name: "item",
     props: true,
-    component: Existing
+    component: New
   },
   { path: "/new", name: "new", component: New },
   { path: "*", component: PageNotFound }

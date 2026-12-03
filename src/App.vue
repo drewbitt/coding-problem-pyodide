@@ -14,12 +14,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import "node_modules/bulmaswatch/pulse/variables";
-@import "node_modules/bulma/sass/utilities/_all";
-@import "node_modules/bulma/bulma.sass";
-@import "node_modules/bulmaswatch/pulse/overrides";
-
+<style>
 #app {
   font-family: "Avenir", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

@@ -1,17 +1,19 @@
 # coding-problem-pyodide
 
-Save and run Python coding snippets or problems entirely in the browser with Wasm through [pyodide](https://github.com/iodide-project/pyodide).
+Run Python snippets or problems entirely in the browser with [Pyodide](https://pyodide.org/). The app keeps saved snippets for the current page session.
 
-NumPy is included by default. To add other packages, in `runCode()` in `New.vue`, add the packages included in pyodide [shown here](https://github.com/iodide-project/pyodide/tree/master/packages), including Scipy, Matplotlib, scikit-learn, and Pandas.
+The first run downloads the Python runtime and NumPy from jsDelivr. To include other [Pyodide packages](https://pyodide.org/en/stable/usage/packages-in-pyodide.html), add them to `loadPackage()` in `src/pages/New.vue`.
 
 ![Example code page](public/photos/example.png)
 
-Note that pyodide does not support returning stdout—it only goes to the console. To print out a variable to the output, simply list the variable as if it was a python shell.
+Output shows printed text, the value of a final expression, and Python errors.
 
 ## Project setup
 
+Use Node.js 22.12+ and Yarn Classic.
+
 ```
-yarn install
+yarn install --frozen-lockfile
 ```
 
 ### Compiles and hot-reloads for development

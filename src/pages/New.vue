@@ -45,7 +45,9 @@
             <b-button type="button is-primary" @click="updateList"
               >Save</b-button
             >
-            <b-button type="button" @click="runCode()" outlined>Run</b-button>
+            <b-button type="button" @click="runCode" :loading="running" outlined
+              >Run</b-button
+            >
           </div>
         </div>
       </div>
@@ -55,11 +57,28 @@
 
 <script>
 import { codemirror } from "vue-codemirror";
-import { plugin } from "../pyodide/pyodide";
 // codemirror theme
 import "codemirror/theme/lesser-dark.css";
 import "codemirror/lib/codemirror.css";
 import "codemirror/mode/python/python.js";
+
+let pyodidePromise;
+
+function loadPython() {
+  if (!pyodidePromise) {
+    pyodidePromise = window
+      .loadPyodide()
+      .then(async pyodide => {
+        await pyodide.loadPackage("numpy");
+        return pyodide;
+      })
+      .catch(error => {
+        pyodidePromise = undefined;
+        throw error;
+      });
+  }
+  return pyodidePromise;
+}
 
 export default {
   props: {
@@ -76,6 +95,7 @@ export default {
       nameL: this.name,
       codeL: this.code,
       outputL: this.output,
+      running: false,
       cmOption: {
         styleActiveLine: true,
         lineNumbers: true,
@@ -172,39 +192,53 @@ export default {
         });
       }
     },
-    runCode() {
-      plugin().then(() => {
-        pyodide.loadPackage(["numpy"]).then(() => {
-          var runCode;
-          // if there is a variable to set
-          if (this.codeL) {
-            if (this.realInput) {
-              // Type of input check
-              // check if string to see if need quotes
-              if (
-                this.isString(this.realInput)
-                // // Make sure it's not multiple lines
-                // && !this.inputL.includes("\n")
-              ) {
-                // single line string - put quotes around it
-                runCode = 'inp = "' + this.realInput + '"\n' + this.codeL;
-              } else if (this.isArray(this.realInput)) {
-                runCode = "inp = [" + this.realInput + "]\n" + this.codeL;
-              } else {
-                // So not going to be interpreting input as string
-                runCode = "inp = " + this.realInput + "\n" + this.codeL;
-              }
-            } else {
-              // TODO: think there's some logical error
-              // Nothing in input or multine. Just run code.
-              runCode = this.codeL;
-            }
+    async runCode() {
+      if (!this.codeL || this.running) {
+        return;
+      }
 
-            console.log(runCode);
-            this.outputL = pyodide.runPython(runCode);
+      this.running = true;
+      this.outputL = "";
+      const output = [];
+      const decoder = new TextDecoder();
+      let printed = "";
+      try {
+        const input = this.realInput;
+        const code =
+          input === null ? this.codeL : `inp = ${input}\n${this.codeL}`;
+        const pyodide = await loadPython();
+
+        pyodide.setStdout({
+          write: buffer => {
+            printed += decoder.decode(buffer, { stream: true });
+            return buffer.length;
           }
         });
-      });
+        let result;
+        try {
+          try {
+            result = pyodide.runPython(code);
+          } finally {
+            pyodide.runPython("__import__('sys').stdout.flush()");
+          }
+          if (result != null) {
+            output.push(String(result));
+          }
+        } finally {
+          if (result instanceof pyodide.ffi.PyProxy) {
+            result.destroy();
+          }
+        }
+      } catch (error) {
+        output.push(error.message);
+      } finally {
+        printed += decoder.decode();
+        if (printed) {
+          output.unshift(printed.replace(/\n$/, ""));
+        }
+        this.outputL = output.join("\n");
+        this.running = false;
+      }
     },
     typeInput(vr) {
       // Uses regex to determine object types, used for input
@@ -256,47 +290,27 @@ export default {
     this.$refs.cm.codemirror.setSize("100%", "100%");
   },
   computed: {
-    realInput: function() {
-      // currently not supporting numbers being strings
-
+    realInput() {
       if (this.inputL == null) {
         return null;
       }
 
-      // Deal with multiple line input by putting each line in an array
-      else if (this.inputL.includes("\n")) {
-        var newArr = "[";
-        var splitArr = this.inputL.split("\n");
-        for (let i = 0; i < splitArr.length; i++) {
-          var inp = this.typeInput(splitArr[i]);
-          if (inp == null) {
-            return null;
-          } else if (
-            // If string, add quotes
-            this.isString(inp)
-          ) {
-            // deal with trailing commas
-            if (i == splitArr.length - 1) {
-              newArr = newArr + '"' + inp + '"';
-            } else {
-              newArr = newArr + '"' + inp + '",';
-            }
-            // } else if (this.isArray(inp)) {
-            //   newArr = newArr + "[" + inp + "]";
-          } else {
-            if (i == splitArr.length - 1) {
-              newArr = newArr + inp;
-            } else {
-              newArr = newArr + inp + ",";
-            }
-          }
-        }
-        newArr = newArr + "]";
-        return newArr;
-      } else {
-        // type them correctly if numbers, strings, array
-        return this.typeInput(this.inputL);
+      const lines = this.inputL.split("\n").map(line => this.typeInput(line));
+      if (lines.some(line => line === null)) {
+        return null;
       }
+
+      const values = lines.map(line => {
+        if (this.isString(line)) {
+          return JSON.stringify(line);
+        }
+        if (this.isArray(line)) {
+          return `[${line}]`;
+        }
+        return line;
+      });
+
+      return values.length === 1 ? values[0] : `[${values.join(",")}]`;
     }
   }
 };
