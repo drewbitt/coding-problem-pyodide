@@ -8,11 +8,11 @@
         :key="item.id"
         style="margin: 10px;"
       >
-        <b-button expanded type="is-dark is-medium">
-          <router-link :to="{ name: 'item', params: { id: item.id } }">{{
-            item.name
-          }}</router-link>
-        </b-button>
+        <router-link
+          class="button is-dark is-medium is-fullwidth"
+          :to="{ name: 'item', params: { id: item.id } }"
+          >{{ (item.name || "").trim() || "Untitled" }}</router-link
+        >
       </li>
     </ul>
   </div>

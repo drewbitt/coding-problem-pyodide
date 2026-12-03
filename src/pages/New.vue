@@ -185,6 +185,9 @@ export default {
         const code =
           input === null ? this.codeL : `inp = ${input}\n${this.codeL}`;
         const pyodide = await loadPython();
+        if (input === null && pyodide.globals.has("inp")) {
+          pyodide.globals.delete("inp");
+        }
 
         pyodide.setStdout({
           write: buffer => {
@@ -218,27 +221,14 @@ export default {
         this.running = false;
       }
     },
-    typeInput(vr) {
-      // Uses regex to determine object types, used for input
-      if (vr === "" || vr == null) {
-        return null;
+    inputLiteral(value) {
+      if (/^[+-]?\d+$/.test(value)) {
+        return value.replace(/^([+-]?)0+(?=\d)/, "$1");
       }
-      if (vr.match(/^[+-]?\d+$/)) {
-        return parseInt(vr);
-      } else if (vr.match(/^[+-]?\d+(\.\d+)?$/)) {
-        return parseFloat(vr);
-        // Matches array (incomplete)
-      } else if (vr.match(/^\[.+,\s*\S+\s*\]$/)) {
-        return vr.slice(1, -1).split(",");
-      } else {
-        return vr;
+      if (/^[+-]?\d+\.\d+$/.test(value) || /^\[.+,\s*\S+\s*\]$/.test(value)) {
+        return value;
       }
-    },
-    isString(vr) {
-      return Object.prototype.toString.call(vr) === "[object String]";
-    },
-    isArray(vr) {
-      return Object.prototype.toString.call(vr) === "[object Array]";
+      return JSON.stringify(value);
     }
   },
   beforeMount() {
@@ -264,25 +254,11 @@ export default {
   },
   computed: {
     realInput() {
-      if (this.inputL == null) {
+      const input = (this.inputL || "").replace(/\n+$/, "");
+      if (!input) {
         return null;
       }
-
-      const lines = this.inputL.split("\n").map(line => this.typeInput(line));
-      if (lines.some(line => line === null)) {
-        return null;
-      }
-
-      const values = lines.map(line => {
-        if (this.isString(line)) {
-          return JSON.stringify(line);
-        }
-        if (this.isArray(line)) {
-          return `[${line}]`;
-        }
-        return line;
-      });
-
+      const values = input.split("\n").map(this.inputLiteral);
       return values.length === 1 ? values[0] : `[${values.join(",")}]`;
     }
   }
